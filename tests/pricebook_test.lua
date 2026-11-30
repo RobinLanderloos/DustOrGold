@@ -126,6 +126,21 @@ test("with Auctionator installed its price wins; ours is only used without one",
   eq(PriceBook.Choose(none, none, true), nil)
 end)
 
+test("CraftProfit's price wins over both, whichever order they are in", function()
+  local own = function() return 500, 2 end
+  local none = function() return nil end
+  local auctionator = function() return 900, 0 end
+  local craftprofit = function() return 700, 0.5 end
+  local price, age, source = PriceBook.Choose(own, auctionator, false, craftprofit)
+  eq(price, 700); eq(age, 0.5); eq(source, "craftprofit")
+  price, age, source = PriceBook.Choose(own, auctionator, true, craftprofit)
+  eq(source, "craftprofit")
+  price, age, source = PriceBook.Choose(own, auctionator, true, none)
+  eq(price, 900); eq(source, "auctionator")
+  price, age, source = PriceBook.Choose(own, none, false, none)
+  eq(price, 500); eq(source, "own")
+end)
+
 test("a full scan can be read a few rows at a time", function()
   local scan = PriceBook.NewScan({ [M.STRANGE_DUST] = true })
   scan:Add({ key = "i:10940", itemID = M.STRANGE_DUST, count = 20, buyout = 2000 })

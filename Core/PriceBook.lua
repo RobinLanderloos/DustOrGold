@@ -131,12 +131,14 @@ end
 
 -- Our own price first, Auctionator's only without one; with
 -- auctionatorFirst (Auctionator is installed, docs/adr/0008) the other way
--- round. Each source is a function returning price, ageDays.
--- Returns price, ageDays, "own" | "auctionator"; nil without either.
-function PriceBook.Choose(own, auctionator, auctionatorFirst)
+-- round. CraftProfit's price, when given, comes before both (docs/adr/0009).
+-- Each source is a function returning price, ageDays.
+-- Returns price, ageDays, "craftprofit" | "own" | "auctionator"; nil without any.
+function PriceBook.Choose(own, auctionator, auctionatorFirst, craftprofit)
   local order = auctionatorFirst
     and { { auctionator, "auctionator" }, { own, "own" } }
     or { { own, "own" }, { auctionator, "auctionator" } }
+  if craftprofit then table.insert(order, 1, { craftprofit, "craftprofit" }) end
   for _, source in ipairs(order) do
     local price, age = source[1]()
     if price then return price, age, source[2] end

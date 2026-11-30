@@ -84,8 +84,14 @@ function Game.HasAuctionator()
   return auctionator() ~= nil
 end
 
+-- CraftProfit's prices (docs/adr/0009), through its CraftProfitAPI global.
+local function craftprofit()
+  local api = CraftProfitAPI
+  return type(api) == "table" and type(api.GetItemPrice) == "function" and api or nil
+end
+
 function Game.HasPriceSource()
-  return next(ns.settings.prices) ~= nil or Game.HasAuctionator()
+  return next(ns.settings.prices) ~= nil or Game.HasAuctionator() or craftprofit() ~= nil
 end
 
 local function now()
@@ -111,14 +117,26 @@ local function auctionatorByID(itemID)
   return price, age
 end
 
+-- CraftProfit's price for an item ID, and its age in days.
+local function craftprofitByID(itemID)
+  local api = craftprofit()
+  if not api then return nil end
+  local ok, price, age = pcall(api.GetItemPrice, itemID)
+  price = ok and number(price) or nil
+  if not price then return nil end
+  return price, type(age) == "number" and age or nil
+end
+
 -- Copper for one of an item, its age in days and where it came from:
--- Auctionator's when it is installed, our own scans otherwise; each falls
--- back on the other (docs/adr/0008).
+-- CraftProfit's when it has one (docs/adr/0009); then Auctionator's when it
+-- is installed, our own scans otherwise; each falls back on the other
+-- (docs/adr/0008).
 function Game.PriceWithAge(itemID)
   return ns.PriceBook.Choose(
     function() return ns.PriceBook.Lookup(ns.settings.prices, ns.PriceBook.Key(itemID), now()) end,
     function() return auctionatorByID(itemID) end,
-    Game.HasAuctionator())
+    Game.HasAuctionator(),
+    function() return craftprofitByID(itemID) end)
 end
 
 -- Copper for one of an item, or nil.

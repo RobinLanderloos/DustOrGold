@@ -14,7 +14,7 @@ ns.L = {
   BREAKDOWN       = "  %s%% %s x%s",
   PRICE_NONE      = "no price",
   PRICE_EACH      = "%s each",
-  SOURCE          = { own = "own scan", auctionator = "Auctionator" },
+  SOURCE          = { own = "own scan", auctionator = "Auctionator", craftprofit = "CraftProfit" },
   AGE_TODAY       = "today",
   AGE_ONE_DAY     = "1 day old",
   AGE_DAYS        = "%d days old",

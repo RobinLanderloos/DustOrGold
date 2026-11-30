@@ -64,7 +64,7 @@ local function percent(chance)
 end
 
 -- What one of a material costs, where the price came from and how old it is.
--- source is "own" or "auctionator".
+-- source is "craftprofit", "own" or "auctionator".
 function Display.PriceNote(price, ageDays, source, L, money)
   if not price then return L.PRICE_NONE end
   local parts = { L.PRICE_EACH:format(money(price)), L.SOURCE[source] or tostring(source) }
