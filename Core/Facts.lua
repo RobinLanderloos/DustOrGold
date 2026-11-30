@@ -7,7 +7,17 @@ local _, ns = ...
 local Facts = {}
 ns.Facts = Facts
 
--- info:  { isWeapon, isArmor, isCosmetic, quality, itemLevel, sellPrice }
+-- Items the game refuses to disenchant although their tooltip has no
+-- "Cannot be disenchanted" line (seen on WoW Forever, 2026-11-30): the
+-- enchanter-made wands, so dust can't be turned into a wand and back.
+Facts.NEVER_DISENCHANTABLE = {
+  [11287] = true, -- Lesser Magic Wand
+  [11288] = true, -- Greater Magic Wand
+  [11289] = true, -- Lesser Mystic Wand
+  [11290] = true, -- Greater Mystic Wand
+}
+
+-- info:  { isWeapon, isArmor, isCosmetic, quality, itemLevel, sellPrice, itemID }
 -- lines: the left-hand texts of the item's tooltip
 -- texts: { bound = { [text] = true }, cannotDisenchant = text }
 function Facts.FromGame(info, lines, texts)
@@ -18,7 +28,8 @@ function Facts.FromGame(info, lines, texts)
     kind = "armor"
   end
 
-  local isBound, cannotDisenchant = false, false
+  local isBound = false
+  local cannotDisenchant = Facts.NEVER_DISENCHANTABLE[info.itemID] == true
   for _, text in ipairs(lines) do
     if texts.bound[text] then isBound = true end
     if text == texts.cannotDisenchant then cannotDisenchant = true end

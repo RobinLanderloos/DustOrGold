@@ -59,7 +59,9 @@ function Game.ItemFacts(item, data)
   if not quality then return nil end
 
   local itemLevel = C_Item.GetDetailedItemLevelInfo and C_Item.GetDetailedItemLevelInfo(item) or baseLevel
+  local itemID = C_Item.GetItemInfoInstant(item)
   local facts = ns.Facts.FromGame({
+    itemID = itemID,
     isWeapon = classID == Enum.ItemClass.Weapon,
     isArmor = classID == Enum.ItemClass.Armor,
     isCosmetic = classID == Enum.ItemClass.Armor and subclassID == Enum.ItemArmorSubclass.Cosmetic,
@@ -68,7 +70,7 @@ function Game.ItemFacts(item, data)
     sellPrice = sellPrice,
   }, leftTexts(data), getTexts())
   facts.requiredLevel = requiredLevel
-  facts.itemID = C_Item.GetItemInfoInstant(item)
+  facts.itemID = itemID
   facts.isKept = facts.itemID ~= nil and ns.KeepList.Contains(ns.settings.keep, facts.itemID)
   return facts
 end

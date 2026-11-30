@@ -56,3 +56,18 @@ test("facts from the game produce a verdict end to end", function()
   })
   eq(result.verdict, ns.Valuation.DISENCHANT)
 end)
+
+test("enchanter-made wands cannot be disenchanted, though their tooltip doesn't say so", function()
+  for _, id in ipairs({ 11287, 11288, 11289, 11290 }) do
+    eq(Facts.FromGame(info({ isArmor = false, isWeapon = true, itemID = id }), {}, texts).cannotDisenchant, true,
+      "item " .. id)
+  end
+  eq(Facts.FromGame(info({ itemID = 2575 }), {}, texts).cannotDisenchant, false, "other items")
+end)
+
+test("a wand from the list gets no verdict", function()
+  local facts = Facts.FromGame(info({ isArmor = false, isWeapon = true, itemID = 11288, itemLevel = 23 }), {}, texts)
+  local result, reason = ns.Valuation.Evaluate(facts, { canDisenchant = true, getPrice = function() return 100 end })
+  eq(result, nil)
+  eq(reason, "cannotDisenchant")
+end)
